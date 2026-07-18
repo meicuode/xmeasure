@@ -1,0 +1,117 @@
+{
+  "compatibleVersion": 3,
+  "bundleVersion": 1,
+  "identifier": "com.xmeasure.plugin",
+  "name": "xmeasure",
+  "description": "Measure & spec plugin for the latest Sketch — feature-compatible with the classic Sketch Measure.",
+  "author": "xmeasure contributors",
+  "commands": [
+    {
+      "name": "Toolbar",
+      "identifier": "xmeasure.toolbar",
+      "script": "./commands/panel.ts",
+      "shortcut": "ctrl shift b"
+    },
+    {
+      "name": "Mark Overlay",
+      "identifier": "xmeasure.overlay",
+      "script": "./commands/overlay.ts",
+      "shortcut": "ctrl shift 1"
+    },
+    {
+      "name": "Mark Sizes",
+      "identifier": "xmeasure.sizes",
+      "script": "./commands/sizes.ts",
+      "shortcut": "ctrl shift 2"
+    },
+    {
+      "name": "Mark Spacings",
+      "identifier": "xmeasure.spacings",
+      "script": "./commands/spacings.ts",
+      "shortcut": "ctrl shift 3"
+    },
+    {
+      "name": "Mark Properties",
+      "identifier": "xmeasure.properties",
+      "script": "./commands/properties.ts",
+      "shortcut": "ctrl shift 4"
+    },
+    {
+      "name": "Mark Note",
+      "identifier": "xmeasure.notes",
+      "script": "./commands/notes.ts",
+      "shortcut": "ctrl shift 5"
+    },
+    {
+      "name": "Mark Coordinates",
+      "identifier": "xmeasure.coordinates",
+      "script": "./commands/coordinates.ts",
+      "shortcut": "ctrl shift 6"
+    },
+    {
+      "name": "Make Exportable",
+      "identifier": "xmeasure.exportable",
+      "script": "./commands/exportable.ts",
+      "shortcut": "ctrl shift e"
+    },
+    {
+      "name": "Toggle Marks Hidden",
+      "identifier": "xmeasure.toggle-hidden",
+      "script": "./commands/toggle-hidden.ts",
+      "shortcut": "ctrl shift h"
+    },
+    {
+      "name": "Toggle Marks Locked",
+      "identifier": "xmeasure.toggle-locked",
+      "script": "./commands/toggle-locked.ts",
+      "shortcut": "ctrl shift l"
+    },
+    {
+      "name": "Color Names…",
+      "identifier": "xmeasure.color-names",
+      "script": "./commands/color-names.ts"
+    },
+    {
+      "name": "Settings…",
+      "identifier": "xmeasure.settings",
+      "script": "./commands/settings.ts"
+    },
+    {
+      "name": "Export Spec…",
+      "identifier": "xmeasure.export-spec",
+      "script": "./commands/export-spec.ts",
+      "shortcut": "ctrl shift x"
+    },
+    {
+      "identifier": "xmeasure.panel-actions",
+      "script": "./commands/panel-actions.ts",
+      "handlers": {
+        "actions": {
+          "SelectionChanged.finish": "onSelectionChanged"
+        }
+      }
+    }
+  ],
+  "menu": {
+    "title": "xmeasure",
+    "items": [
+      "xmeasure.toolbar",
+      "-",
+      "xmeasure.overlay",
+      "xmeasure.sizes",
+      "xmeasure.spacings",
+      "xmeasure.properties",
+      "xmeasure.notes",
+      "xmeasure.coordinates",
+      "-",
+      "xmeasure.exportable",
+      "xmeasure.toggle-hidden",
+      "xmeasure.toggle-locked",
+      "-",
+      "xmeasure.color-names",
+      "xmeasure.settings",
+      "-",
+      "xmeasure.export-spec"
+    ]
+  }
+}

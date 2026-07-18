@@ -1,0 +1,17 @@
+{
+  "select-layer": "请先选中至少一个图层。",
+  "select-artboard-layer": "选中的图层必须位于画板（Artboard）内。",
+  "select-one-or-two": "请选中 1 个图层（标注到画板边距）或 2 个图层（标注两层间距）。",
+  "note-prompt": "备注",
+  "note-placeholder": "输入备注内容…",
+  "no-artboards": "当前页面没有可导出的画板。",
+  "export-done": "规格文档已导出。",
+  "export-cancelled": "已取消导出。",
+  "exportable-preset": "选择导出预设",
+  "marks-hidden": "已隐藏所有标注。",
+  "marks-shown": "已显示所有标注。",
+  "marks-locked": "已锁定所有标注。",
+  "marks-unlocked": "已解锁所有标注。",
+  "settings-saved": "设置已保存。",
+  "exporting": "正在导出规格文档…"
+}

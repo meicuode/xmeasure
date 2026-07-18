@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Self-contained on purpose: no external css/js so the skpm resource
+     pipeline only has to emit this single file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>xmeasure</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; user-select: none; -webkit-user-select: none; }
+  #toolbar { display: flex; align-items: center; gap: 2px; padding: 6px 8px; font: 12px -apple-system, 'Helvetica Neue', sans-serif; }
+  button { width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+  button:hover { background: #f0f0f0; }
+  button:active { background: #e2e2e2; }
+  button.primary { background: #ff5500; }
+  button.primary:hover { background: #e64d00; }
+  button.primary svg { stroke: #fff; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button:disabled:hover { background: transparent; }
+  svg { width: 18px; height: 18px; fill: none; stroke: #444; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { width: 1px; height: 22px; background: #e0e0e0; margin: 0 4px; }
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <button data-cmd="overlay" title="Mark Overlay 覆盖标注 (⌃⇧1)">
+    <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="1.5"/><rect x="6.5" y="6.5" width="7" height="7" fill="#44444433"/></svg>
+  </button>
+  <button data-cmd="width" title="Mark Width 宽度标注">
+    <svg viewBox="0 0 20 20"><path d="M3 10h14M3 10l3-3M3 10l3 3M17 10l-3-3M17 10l-3 3"/></svg>
+  </button>
+  <button data-cmd="height" title="Mark Height 高度标注">
+    <svg viewBox="0 0 20 20"><path d="M10 3v14M10 3l-3 3M10 3l3 3M10 17l-3-3M10 17l3-3"/></svg>
+  </button>
+  <button data-cmd="spacings" title="Mark Spacings 间距标注 (⌃⇧3)">
+    <svg viewBox="0 0 20 20"><path d="M4 3v14M16 3v14M7 10h6M7 10l2-2M7 10l2 2M13 10l-2-2M13 10l-2 2"/></svg>
+  </button>
+  <button data-cmd="properties" title="Mark Properties 属性标注 (⌃⇧4)">
+    <svg viewBox="0 0 20 20"><rect x="8" y="4" width="9" height="12" rx="1.5"/><path d="M10.5 7.5h4M10.5 10h4M10.5 12.5h2.5M3 10h5"/></svg>
+  </button>
+  <button data-cmd="note" title="Mark Note 备注标注 (⌃⇧5)">
+    <svg viewBox="0 0 20 20"><path d="M4 4h12v9H9l-3 3v-3H4z"/><path d="M7 7.5h6M7 10h4"/></svg>
+  </button>
+  <button data-cmd="coordinates" title="Mark Coordinates 坐标标注 (⌃⇧6)">
+    <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/><circle cx="10" cy="10" r="2.5"/></svg>
+  </button>
+  <span class="sep"></span>
+  <button data-cmd="exportable" title="Make Exportable 设为可导出切图 (⌃⇧E)">
+    <svg viewBox="0 0 20 20"><path d="M6 2v12M14 6H2M6 6h8v8H6z" /></svg>
+  </button>
+  <button data-cmd="toggle-hidden" title="Toggle Marks Hidden 显示/隐藏标注 (⌃⇧H)">
+    <svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.5"/></svg>
+  </button>
+  <button data-cmd="toggle-locked" title="Toggle Marks Locked 锁定/解锁标注 (⌃⇧L)">
+    <svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>
+  </button>
+  <span class="sep"></span>
+  <button id="btn-settings" title="Settings 设置">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M15.1 4.9l-1.7 1.7M6.6 13.4l-1.7 1.7"/></svg>
+  </button>
+  <button data-cmd="export-spec" class="primary" title="Export Spec 导出规格文档 (⌃⇧X)">
+    <svg viewBox="0 0 20 20"><path d="M10 13V3M10 3L6.5 6.5M10 3l3.5 3.5M4 13v3h12v-3"/></svg>
+  </button>
+</div>
+<script>
+  (function () {
+    'use strict';
+    var state = { selectionCount: 0, settings: null };
+
+    function post(type, payload) {
+      try {
+        window.postMessage('xm', { type: type, payload: payload || {} });
+      } catch (e) {
+        // bridge unavailable (browser preview)
+      }
+    }
+
+    var needsSelection = {
+      overlay: true, width: true, height: true, spacings: true,
+      properties: true, note: true, coordinates: true, exportable: true
+    };
+
+    function render() {
+      var buttons = document.querySelectorAll('button[data-cmd]');
+      for (var i = 0; i < buttons.length; i++) {
+        var b = buttons[i];
+        var cmd = b.getAttribute('data-cmd');
+        if (needsSelection[cmd]) b.disabled = state.selectionCount === 0;
+      }
+    }
+
+    window.xmPanel = {
+      setState: function (next) {
+        state = next || state;
+        render();
+      }
+    };
+
+    document.getElementById('toolbar').addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el.tagName !== 'BUTTON') el = el.parentElement;
+      if (!el || el.disabled) return;
+      if (el.id === 'btn-settings') {
+        post('open-settings');
+        return;
+      }
+      var cmd = el.getAttribute('data-cmd');
+      if (cmd) post('run', { command: cmd });
+    });
+
+    post('get-state');
+  })();
+</script>
+</body>
+</html>
