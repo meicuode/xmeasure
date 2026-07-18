@@ -23,6 +23,7 @@ export interface ShapeStyle {
   borderColor?: string;
   borderThickness?: number;
   radius?: number;
+  shadow?: { x: number; y: number; blur: number; spread: number; color: string };
 }
 
 function buildStyle(style: ShapeStyle): any {
@@ -39,7 +40,17 @@ function buildStyle(style: ShapeStyle): any {
           },
         ]
       : [],
-    shadows: [],
+    shadows: style.shadow
+      ? [
+          {
+            color: style.shadow.color,
+            x: style.shadow.x,
+            y: style.shadow.y,
+            blur: style.shadow.blur,
+            spread: style.shadow.spread,
+          },
+        ]
+      : [],
     innerShadows: [],
   };
 }
@@ -68,6 +79,41 @@ export function drawOval(parent: any, rect: Rect, style: ShapeStyle): any {
   });
 }
 
+/**
+ * Draw a filled triangle from three absolute points (artboard coords) as a
+ * closed ShapePath. Used for the property bubble's tail. `dir` only affects
+ * nothing here — geometry is fully specified by the points.
+ */
+export function drawTriangle(
+  parent: any,
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+  p3: { x: number; y: number },
+  style: ShapeStyle
+): any {
+  const minX = Math.min(p1.x, p2.x, p3.x);
+  const minY = Math.min(p1.y, p2.y, p3.y);
+  const maxX = Math.max(p1.x, p2.x, p3.x);
+  const maxY = Math.max(p1.y, p2.y, p3.y);
+  const w = Math.max(maxX - minX, 0.01);
+  const h = Math.max(maxY - minY, 0.01);
+  // SVG path in a 0..1 space, then framed to the bounding box.
+  const nx = (p: { x: number; y: number }) => (p.x - minX) / w;
+  const ny = (p: { x: number; y: number }) => (p.y - minY) / h;
+  const path = `M${nx(p1)} ${ny(p1)} L${nx(p2)} ${ny(p2)} L${nx(p3)} ${ny(p3)} Z`;
+  let shape: any;
+  try {
+    shape = sketch.ShapePath.fromSVGPath(path);
+    shape.parent = parent;
+    shape.frame = new sketch.Rectangle(minX, minY, w, h);
+    shape.style = buildStyle(style);
+  } catch (e) {
+    // fallback: a small rect if fromSVGPath is unavailable on this version
+    shape = drawRect(parent, { x: minX, y: minY, width: w, height: h }, style);
+  }
+  return shape;
+}
+
 export interface TextStyle {
   color: string;
   fontSize: number;
@@ -84,8 +130,19 @@ export function drawText(parent: any, value: string, style: TextStyle): any {
       fontSize: style.fontSize,
       fontFamily: THEME.fontFamily,
       alignment: style.alignment || 'center',
+      // pin metrics so the measured frame is tight around the glyphs:
+      // no default tracking, line height == font size.
+      kerning: 0,
+      lineHeight: style.fontSize,
     },
   });
+  // auto-width so adjustToFit shrinks the frame to the rendered text,
+  // rather than leaving a wide fixed-width box.
+  try {
+    text.fixedWidth = false;
+  } catch (e) {
+    // fixedWidth is the default for new Text; ignore if unsettable
+  }
   try {
     text.adjustToFit();
   } catch (e) {

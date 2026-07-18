@@ -1,6 +1,10 @@
 /**
  * Pure: build the text lines shown in a Properties mark from extracted layer
  * data, honoring the enabled-properties setting, unit and color format.
+ *
+ * Lines are value-only (no "fill:"/"radius:" prefixes) — the bubble presents
+ * bare values per the product spec; a short label is kept only where the
+ * bare value would be ambiguous (opacity/radius/line/spacing).
  */
 import { ColorFormat, formatColor } from '../core/colors';
 import { nameForColor } from '../core/color-names';
@@ -30,26 +34,21 @@ export function propertyLines(
   const out: string[] = [];
 
   if (on('layer-name') && layer.name) out.push(layer.name);
-  if (on('style-name') && layer.styleName) out.push(`style: ${layer.styleName}`);
-  if (on('opacity') && layer.opacity < 1) {
-    out.push(`opacity: ${Math.round(layer.opacity * 100)}%`);
-  }
+  if (on('style-name') && layer.styleName) out.push(layer.styleName);
 
   if (on('fill')) {
     layer.fills.forEach((f) => {
       if (f.type === 'color' && f.color) {
-        out.push(`fill: ${col(f.color)}`);
+        out.push(col(f.color));
       } else if (f.type === 'gradient' && f.gradient) {
         const stops = f.gradient.stops.map((s) => col(s.color)).join(' → ');
-        out.push(`fill: ${f.gradient.type}-gradient ${stops}`);
+        out.push(`${f.gradient.type}-gradient ${stops}`);
       }
     });
   }
 
-  if (on('border')) {
-    layer.borders.forEach((b) => {
-      out.push(`border: ${b.position} ${len(b.thickness)} ${col(b.color)}`);
-    });
+  if (on('opacity')) {
+    out.push(`opacity: ${Math.round(layer.opacity * 100)}%`);
   }
 
   if (on('radius')) {
@@ -61,6 +60,12 @@ export function propertyLines(
     } else if (uni > 0) {
       out.push(`radius: ${len(uni)}`);
     }
+  }
+
+  if (on('border')) {
+    layer.borders.forEach((b) => {
+      out.push(`border: ${b.position} ${len(b.thickness)} ${col(b.color)}`);
+    });
   }
 
   if (on('shadow')) {

@@ -14,14 +14,21 @@ import {
 import { getColorNames, saveColorNames, storedColorNames } from '../core/color-names';
 import { getDocument, message } from '../core/env';
 import { t } from '../core/i18n';
-import { XmSettings, getSettings, setSetting } from '../core/settings';
+import {
+  LAYER_KEYS,
+  XmSettings,
+  getSettings,
+  layerSetting,
+  setSetting,
+} from '../core/settings';
+import { isMarkName } from '../marks/container';
 import { markCoordinates } from '../marks/coordinate';
 import { makeExportable } from '../marks/exportable';
 import { markNote } from '../marks/note';
 import { markOverlay } from '../marks/overlay';
 import { markProperties } from '../marks/property';
 import { markSizes } from '../marks/size';
-import { markSpacings } from '../marks/spacing';
+import { markSpacings, repositionSpacingLabel } from '../marks/spacing';
 import { toggleHidden, toggleLocked } from '../marks/toggles';
 import { exportSpec } from '../spec/export';
 
@@ -41,8 +48,11 @@ export function togglePanel(): void {
   }
   const win = new BrowserWindow({
     identifier: PANEL_ID,
-    width: 560,
-    height: 56,
+    width: 700,
+    height: 64,
+    // height/width describe the *web content* area, so the native titlebar
+    // no longer eats into (and clips) the toolbar row.
+    useContentSize: true,
     show: false,
     alwaysOnTop: true,
     resizable: false,
@@ -115,6 +125,9 @@ export function runCommand(command: string, payload: any = {}): void {
     case 'spacings':
       markSpacings({ edges: payload.edges });
       break;
+    case 'spacing-label':
+      repositionSpacingLabel(payload.placement || 'top');
+      break;
     case 'properties':
       markProperties({ placement: payload.placement });
       break;
@@ -145,22 +158,38 @@ export interface PanelState {
   settings: XmSettings;
   selectionCount: number;
   selectionType: string;
+  /** true when the selection contains (or is inside) a spacing mark */
+  spacingMarkSelected: boolean;
 }
 
 export function buildState(): PanelState {
   const settings = getSettings();
   let selectionCount = 0;
   let selectionType = '';
+  let spacingMarkSelected = false;
   try {
     const doc = getDocument();
     const sel = doc && doc.selectedLayers;
     const layers = sel && sel.layers ? sel.layers : [];
     selectionCount = layers.length;
     if (selectionCount === 1) selectionType = String(layers[0].type);
+    for (let i = 0; i < layers.length && !spacingMarkSelected; i++) {
+      let cur = layers[i];
+      while (cur && cur.type !== 'Artboard' && cur.type !== 'SymbolMaster' && cur.type !== 'Page') {
+        if (
+          isMarkName(cur.name) &&
+          layerSetting(cur, LAYER_KEYS.kind) === 'spacing'
+        ) {
+          spacingMarkSelected = true;
+          break;
+        }
+        cur = cur.parent;
+      }
+    }
   } catch (e) {
     // no document — zeros are fine
   }
-  return { settings, selectionCount, selectionType };
+  return { settings, selectionCount, selectionType, spacingMarkSelected };
 }
 
 export function pushStateToPanel(): void {
@@ -186,7 +215,8 @@ export function openSettingsWindow(): void {
   const win = new BrowserWindow({
     identifier: SETTINGS_ID,
     width: 400,
-    height: 560,
+    height: 620,
+    useContentSize: true,
     show: false,
     resizable: false,
     minimizable: false,

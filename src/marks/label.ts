@@ -55,3 +55,29 @@ export function drawLabel(
 export function measureLabel(): LabelColors {
   return { bg: THEME.color.measure, fg: THEME.color.labelText };
 }
+
+/**
+ * Center point for a value label offset to one side of a bar's midpoint,
+ * so the label never overlaps the bar. Pure geometry.
+ */
+export function labelCenterBesideBar(
+  midX: number,
+  midY: number,
+  placement: 'top' | 'bottom' | 'left' | 'right',
+  w: number,
+  h: number,
+  f: number
+): { x: number; y: number } {
+  const gap = THEME.dim.gap * f;
+  switch (placement) {
+    case 'top':
+      return { x: midX, y: midY - h / 2 - gap };
+    case 'bottom':
+      return { x: midX, y: midY + h / 2 + gap };
+    case 'left':
+      return { x: midX - w / 2 - gap, y: midY };
+    case 'right':
+    default:
+      return { x: midX + w / 2 + gap, y: midY };
+  }
+}

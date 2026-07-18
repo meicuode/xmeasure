@@ -2,6 +2,8 @@
   "select-layer": "Select at least one layer.",
   "select-artboard-layer": "The selected layer must be inside an artboard.",
   "select-one-or-two": "Select one layer (edges to artboard) or two layers (gap between them).",
+  "select-spacing-mark": "Select a spacing mark first, then choose a direction.",
+  "label-moved": "Label repositioned.",
   "note-prompt": "Note",
   "note-placeholder": "Type the note text…",
   "no-artboards": "No artboards to export on this page.",

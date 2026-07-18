@@ -1,6 +1,7 @@
 /**
- * Mark Properties — callout card with a leader line, listing the layer's
- * style properties per the enabled-properties setting.
+ * Mark Properties — a rounded speech bubble with a tail pointing at the
+ * element, listing the enabled style properties (default: fill / opacity /
+ * radius). Values only, no property-name prefixes.
  */
 import { colorNameMap, getColorNames } from '../core/color-names';
 import { requireSelection, requireArtboard } from '../core/env';
@@ -22,7 +23,14 @@ import {
   markName,
   removeExistingMarks,
 } from './container';
-import { drawRect, drawText, frameOf, newMarkGroup, setFrame } from './draw';
+import {
+  drawRect,
+  drawText,
+  drawTriangle,
+  frameOf,
+  newMarkGroup,
+  setFrame,
+} from './draw';
 import { propertyLines } from './property-lines';
 
 export interface PropertyOptions {
@@ -80,38 +88,68 @@ function drawCallout(
   const tf = frameOf(text);
   const cardW = tf.width + d.cardPadX * 2 * f;
   const cardH = tf.height + d.cardPadY * 2 * f;
-  const leader = d.leader * f;
+  const tail = d.tailH * f; // distance from element edge to the card
+  const tailW = d.tailW * f;
 
-  // flip when the card would leave the artboard
+  // flip when the bubble would leave the artboard
   let p = placement;
-  if (p === 'right' && right(rect) + leader + cardW > artboardSize.width) p = 'left';
-  else if (p === 'left' && rect.x - leader - cardW < 0) p = 'right';
-  else if (p === 'bottom' && bottom(rect) + leader + cardH > artboardSize.height) p = 'top';
-  else if (p === 'top' && rect.y - leader - cardH < 0) p = 'bottom';
+  if (p === 'top' && rect.y - tail - cardH < 0) p = 'bottom';
+  else if (p === 'bottom' && bottom(rect) + tail + cardH > artboardSize.height) p = 'top';
+  else if (p === 'left' && rect.x - tail - cardW < 0) p = 'right';
+  else if (p === 'right' && right(rect) + tail + cardW > artboardSize.width) p = 'left';
 
+  // anchor = midpoint of the element edge the bubble points at
+  const anchor = { x: centerX(rect), y: centerY(rect) };
   let card: Rect;
-  let line: Rect;
-  const bw = d.bar * f;
-  if (p === 'right') {
-    card = { x: right(rect) + leader, y: centerY(rect) - cardH / 2, width: cardW, height: cardH };
-    line = { x: right(rect), y: centerY(rect) - bw / 2, width: leader, height: bw };
-  } else if (p === 'left') {
-    card = { x: rect.x - leader - cardW, y: centerY(rect) - cardH / 2, width: cardW, height: cardH };
-    line = { x: rect.x - leader, y: centerY(rect) - bw / 2, width: leader, height: bw };
+  let t1: { x: number; y: number };
+  let t2: { x: number; y: number };
+  let t3: { x: number; y: number }; // tip (touches the element)
+
+  if (p === 'top') {
+    anchor.y = rect.y;
+    card = { x: centerX(rect) - cardW / 2, y: rect.y - tail - cardH, width: cardW, height: cardH };
+    t3 = { x: anchor.x, y: rect.y };
+    t1 = { x: anchor.x - tailW / 2, y: rect.y - tail };
+    t2 = { x: anchor.x + tailW / 2, y: rect.y - tail };
   } else if (p === 'bottom') {
-    card = { x: centerX(rect) - cardW / 2, y: bottom(rect) + leader, width: cardW, height: cardH };
-    line = { x: centerX(rect) - bw / 2, y: bottom(rect), width: bw, height: leader };
+    anchor.y = bottom(rect);
+    card = { x: centerX(rect) - cardW / 2, y: bottom(rect) + tail, width: cardW, height: cardH };
+    t3 = { x: anchor.x, y: bottom(rect) };
+    t1 = { x: anchor.x - tailW / 2, y: bottom(rect) + tail };
+    t2 = { x: anchor.x + tailW / 2, y: bottom(rect) + tail };
+  } else if (p === 'left') {
+    anchor.x = rect.x;
+    card = { x: rect.x - tail - cardW, y: centerY(rect) - cardH / 2, width: cardW, height: cardH };
+    t3 = { x: rect.x, y: anchor.y };
+    t1 = { x: rect.x - tail, y: anchor.y - tailW / 2 };
+    t2 = { x: rect.x - tail, y: anchor.y + tailW / 2 };
   } else {
-    card = { x: centerX(rect) - cardW / 2, y: rect.y - leader - cardH, width: cardW, height: cardH };
-    line = { x: centerX(rect) - bw / 2, y: rect.y - leader, width: bw, height: leader };
+    anchor.x = right(rect);
+    card = { x: right(rect) + tail, y: centerY(rect) - cardH / 2, width: cardW, height: cardH };
+    t3 = { x: right(rect), y: anchor.y };
+    t1 = { x: right(rect) + tail, y: anchor.y - tailW / 2 };
+    t2 = { x: right(rect) + tail, y: anchor.y + tailW / 2 };
   }
 
-  drawRect(group, line, { fill: c.leader });
+  // clamp the card within the artboard on the free axis
+  if (p === 'top' || p === 'bottom') {
+    card.x = Math.max(0, Math.min(card.x, artboardSize.width - cardW));
+  } else {
+    card.y = Math.max(0, Math.min(card.y, artboardSize.height - cardH));
+  }
+
+  // tail first (behind), then the rounded card, then the text on top
+  drawTriangle(group, t1, t2, t3, { fill: c.propertyBg });
   drawRect(group, card, {
     fill: c.propertyBg,
-    borderColor: c.propertyBorder,
-    borderThickness: bw,
-    radius: d.cardRadius * f,
+    radius: d.bubbleRadius * f,
+    shadow: {
+      x: 0,
+      y: 1 * f,
+      blur: 4 * f,
+      spread: 0,
+      color: '#00000028',
+    },
   });
   setFrame(text, {
     x: card.x + d.cardPadX * f,

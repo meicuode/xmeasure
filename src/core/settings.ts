@@ -9,6 +9,8 @@ export type WidthPlacement = 'top' | 'middle' | 'bottom';
 export type HeightPlacement = 'left' | 'middle' | 'right';
 export type Edge = 'top' | 'right' | 'bottom' | 'left';
 export type PropertyPlacement = 'top' | 'right' | 'bottom' | 'left';
+/** where a spacing mark's value label sits relative to its bar */
+export type SpacingLabelPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 /** Property keys togglable for the Properties mark (original's set). */
 export const PROPERTY_KEYS = [
@@ -36,6 +38,7 @@ export interface XmSettings {
   widthPlacement: WidthPlacement;
   heightPlacement: HeightPlacement;
   spacingEdges: Edge[];
+  spacingLabelPlacement: SpacingLabelPlacement;
   propertyPlacement: PropertyPlacement;
   locale: 'en' | 'zh-cn';
 }
@@ -45,23 +48,13 @@ export const DEFAULTS: XmSettings = {
   scale: 1,
   remBase: 16,
   colorFormat: 'color-hex',
-  properties: [
-    'layer-name',
-    'opacity',
-    'fill',
-    'border',
-    'radius',
-    'shadow',
-    'font-size',
-    'font-face',
-    'text-color',
-    'line-height',
-    'character-spacing',
-  ],
+  // property bubble defaults: fill / opacity / radius only (per user spec)
+  properties: ['fill', 'opacity', 'radius'],
   widthPlacement: 'top',
   heightPlacement: 'right',
   spacingEdges: ['top', 'right', 'bottom', 'left'],
-  propertyPlacement: 'right',
+  spacingLabelPlacement: 'top',
+  propertyPlacement: 'top',
   locale: 'en',
 };
 
@@ -96,6 +89,9 @@ export const LAYER_KEYS = {
   note: 'xmeasure.note', // note text on note mark groups
   noteIndex: 'xmeasure.noteIndex',
   noteRect: 'xmeasure.noteRect', // source rect snapshot {x,y,width,height}
+  barInfo: 'xmeasure.barInfo', // spacing bar geometry {x,y,length,o}
+  labelText: 'xmeasure.labelText', // spacing label string (for redraws)
+  labelPlacement: 'xmeasure.labelPlacement', // spacing label side
 };
 
 export function layerSetting(layer: any, key: string): any {

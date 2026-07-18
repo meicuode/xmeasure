@@ -31,11 +31,16 @@ export const THEME = {
     tick: 5,
     /** offset between a layer edge and an outside bar / label gap */
     gap: 4,
-    /** property callout leader line length */
+    /** property callout leader line length (legacy; bubble uses tail) */
     leader: 15,
     cardPadX: 8,
     cardPadY: 6,
     cardRadius: 2,
+    /** speech-bubble corner radius for property marks */
+    bubbleRadius: 6,
+    /** speech-bubble tail (triangle) base width / height */
+    tailW: 10,
+    tailH: 5,
     noteBadge: 16,
     noteMaxWidth: 200,
   },

@@ -2,6 +2,8 @@
   "select-layer": "请先选中至少一个图层。",
   "select-artboard-layer": "选中的图层必须位于画板（Artboard）内。",
   "select-one-or-two": "请选中 1 个图层（标注到画板边距）或 2 个图层（标注两层间距）。",
+  "select-spacing-mark": "请先选中一个间距标注，再选择方向。",
+  "label-moved": "标注值位置已调整。",
   "note-prompt": "备注",
   "note-placeholder": "输入备注内容…",
   "no-artboards": "当前页面没有可导出的画板。",

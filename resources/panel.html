@@ -18,6 +18,9 @@
   button:disabled:hover { background: transparent; }
   svg { width: 18px; height: 18px; fill: none; stroke: #444; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .sep { width: 1px; height: 22px; background: #e0e0e0; margin: 0 4px; }
+  .dirs { display: flex; gap: 0; }
+  .dirs button { width: 28px; height: 28px; border-radius: 5px; }
+  .dirs svg { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -54,6 +57,21 @@
     <svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>
   </button>
   <span class="sep"></span>
+  <span class="dirs" title="间距标注值位置 Spacing label side（选中间距标注后可用）">
+    <button data-dir="top" class="dir" title="值放到线上方 Label above">
+      <svg viewBox="0 0 20 20"><path d="M10 15V5M10 5l-4 4M10 5l4 4"/></svg>
+    </button>
+    <button data-dir="bottom" class="dir" title="值放到线下方 Label below">
+      <svg viewBox="0 0 20 20"><path d="M10 5v10M10 15l-4-4M10 15l4-4"/></svg>
+    </button>
+    <button data-dir="left" class="dir" title="值放到线左侧 Label left">
+      <svg viewBox="0 0 20 20"><path d="M15 10H5M5 10l4-4M5 10l4 4"/></svg>
+    </button>
+    <button data-dir="right" class="dir" title="值放到线右侧 Label right">
+      <svg viewBox="0 0 20 20"><path d="M5 10h10M15 10l-4-4M15 10l-4 4"/></svg>
+    </button>
+  </span>
+  <span class="sep"></span>
   <button id="btn-settings" title="Settings 设置">
     <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M15.1 4.9l-1.7 1.7M6.6 13.4l-1.7 1.7"/></svg>
   </button>
@@ -86,6 +104,10 @@
         var cmd = b.getAttribute('data-cmd');
         if (needsSelection[cmd]) b.disabled = state.selectionCount === 0;
       }
+      var dirs = document.querySelectorAll('button[data-dir]');
+      for (var j = 0; j < dirs.length; j++) {
+        dirs[j].disabled = !state.spacingMarkSelected;
+      }
     }
 
     window.xmPanel = {
@@ -101,6 +123,11 @@
       if (!el || el.disabled) return;
       if (el.id === 'btn-settings') {
         post('open-settings');
+        return;
+      }
+      var dir = el.getAttribute('data-dir');
+      if (dir) {
+        post('run', { command: 'spacing-label', placement: dir });
         return;
       }
       var cmd = el.getAttribute('data-cmd');
