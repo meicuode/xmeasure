@@ -104,6 +104,16 @@ step('remote', () => {
   return git(['remote', 'get-url', 'origin']).out;
 });
 
+/* 5.5 ensure the branch is named main (pre-existing repos may be on master) */
+step('branch', () => {
+  const r = git(['branch', '-M', 'main']);
+  if (!r.ok) {
+    console.error(`[!] branch rename failed:\n${r.out}`);
+    process.exit(1);
+  }
+  return git(['rev-parse', '--abbrev-ref', 'HEAD']).out;
+});
+
 /* 6. push */
 step('push', () => {
   console.log('pushing to origin/main (SSH)…');
