@@ -49,6 +49,19 @@ npm test             # 纯逻辑单测（无需 Sketch）
 Linux runner 编译；下载工件在 Mac 上双击即可安装。也可在 Actions 页手动触发
 （workflow_dispatch）。
 
+## 发布 Release
+
+推一个 `v*` 标签即可触发 `.github/workflows/release.yml`：构建 → 打包
+`xmeasure-<版本>.zip` → 自动创建 GitHub Release 并附带该 zip。用脚本一步完成
+（会校验标签与 `package.json` 版本一致、防止重复标签）：
+
+```bash
+# 先在 package.json 里升 version，然后：
+node scripts/release.js            # 标签取 v<package.json version>
+```
+
+用户从 Releases 页下载 zip，解压后双击 `xmeasure.sketchplugin` 安装。
+
 ## 在 Mac 上安装联调
 
 ```bash

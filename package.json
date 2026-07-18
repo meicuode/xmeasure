@@ -1,6 +1,6 @@
 {
   "name": "xmeasure",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "xmeasure — a spec & measure plugin for the latest Sketch, feature-compatible with the classic Sketch Measure",
   "engines": {
     "node": ">=16"
