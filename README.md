@@ -1,5 +1,7 @@
 # xmeasure
 
+[![Build](https://github.com/meicuode/xmeasure/actions/workflows/build.yml/badge.svg)](https://github.com/meicuode/xmeasure/actions/workflows/build.yml)
+
 为**最新版 Sketch** 重写的设计稿标注/交付插件，功能对齐经典的
 [Sketch Measure](https://github.com/utom/sketch-measure)（多年未维护，已无法在新版 Sketch 上运行）。
 插件本体基于现代 Sketch JS API（`require('sketch')`）+ skpm + TypeScript 全新实现。
@@ -38,6 +40,14 @@ npm test             # 纯逻辑单测（无需 Sketch）
 
 > `build` 脚本内置 `NODE_OPTIONS=--openssl-legacy-provider`：@skpm/builder 基于
 > webpack 4，其 md4 hash 在 Node 17+/OpenSSL 3 上需要此开关。
+
+## 持续集成
+
+每次推送/PR 到 `main`，GitHub Actions（`.github/workflows/build.yml`）会用**最新版 Node**
+在 Linux 上跑 `npm ci → typecheck → test → build`，并把产出的 `xmeasure.sketchplugin`
+作为构建工件（artifact）上传。skpm 构建是纯 Node/webpack，不依赖 macOS/Sketch，故可在
+Linux runner 编译；下载工件在 Mac 上双击即可安装。也可在 Actions 页手动触发
+（workflow_dispatch）。
 
 ## 在 Mac 上安装联调
 

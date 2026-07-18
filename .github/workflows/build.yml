@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # "latest" tracks the newest released Node line (per requirement).
+      # `npm run build` sets NODE_OPTIONS=--openssl-legacy-provider so that
+      # @skpm/builder's webpack 4 md4 hashing keeps working on Node 17+ /
+      # OpenSSL 3. skpm-build is pure Node/webpack — no macOS or Sketch needed,
+      # so it runs fine on a Linux runner.
+      - name: Set up Node.js (latest)
+        uses: actions/setup-node@v4
+        with:
+          node-version: latest
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build plugin
+        run: npm run build
+
+      - name: Upload plugin bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: xmeasure-sketchplugin
+          path: xmeasure.sketchplugin
+          if-no-files-found: error

@@ -75,16 +75,19 @@ step('add', () => {
 step('commit', () => {
   const staged = git(['diff', '--cached', '--quiet']);
   if (staged.ok) return 'nothing to commit (working tree clean)';
-  const msg =
-    'xmeasure: Sketch Measure-compatible plugin for latest Sketch\n' +
-    '\n' +
-    'Full mark suite (overlay/sizes/spacings/properties/notes/coordinates),\n' +
-    'exportable presets, toggles, color names, settings & toolbar webviews,\n' +
-    'and spec export rendering the vendored MIT Sketch Measure viewer\n' +
-    '(SMApp data contract aligned with upstream common.js field-by-field).\n' +
-    'skpm + TypeScript; pure logic covered by 45 Jest tests.\n' +
-    '\n' +
-    'Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>';
+  // Custom subject via CLI arg; falls back to the initial-import message.
+  const custom = process.argv.slice(2).join(' ').trim();
+  const msg = custom
+    ? `${custom}\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>`
+    : 'xmeasure: Sketch Measure-compatible plugin for latest Sketch\n' +
+      '\n' +
+      'Full mark suite (overlay/sizes/spacings/properties/notes/coordinates),\n' +
+      'exportable presets, toggles, color names, settings & toolbar webviews,\n' +
+      'and spec export rendering the vendored MIT Sketch Measure viewer\n' +
+      '(SMApp data contract aligned with upstream common.js field-by-field).\n' +
+      'skpm + TypeScript; pure logic covered by 45 Jest tests.\n' +
+      '\n' +
+      'Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>';
   const r = git(['commit', '-m', msg]);
   if (!r.ok) {
     console.error(`[!] commit failed:\n${r.out}`);
